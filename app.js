@@ -721,4 +721,9 @@ render(notes.length > 0);
 document.fonts?.ready.then(() => { if (notes.length) log.scrollTop = log.scrollHeight; });
 if (get(TOKEN) && !framed) { target = gistTarget(get(TOKEN)); sync(); }
 else if (canLink) kv('readonly', s => s.get('file')).then(h => { if (h && !target) { target = fileTarget(h); sync(); } }).catch(() => {});
-if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !framed) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    // A home screen app can stay open for days, so look for a new version whenever it comes back.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !editId) reg.update().catch(() => {}); });
+  }).catch(() => {});
+}

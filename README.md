@@ -44,6 +44,6 @@ Notes stay in the browser on your device (localStorage), plus the gist or sync f
 
 ## Change it
 
-Plain HTML, CSS and JavaScript with no build step. After an edit, a device picks up the new version on the second time it opens the app. The 30 days is `LIFE` at the top of `app.js`.
+Plain HTML, CSS and JavaScript with no build step. After an edit, change `VERSION` in `sw.js`; without that, devices keep the old version. An open app then updates and reloads itself. The 30 days is `LIFE` at the top of `app.js`.
 
 JetBrains Mono is included under the SIL Open Font License (`fonts/OFL.txt`).
