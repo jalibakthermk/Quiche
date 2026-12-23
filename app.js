@@ -149,6 +149,13 @@ async function reconnect() {
   try { if (await handle.requestPermission({ mode: 'readwrite' }) === 'granted') await sync(); }
   catch { notice('Reconnect failed. Choose the file again in Settings.'); }
 }
+async function save() { // the Save button: whatever "update the file" means in this browser
+  if (!handle) return canLink ? linkFile(true) : exportNotes();
+  if (link === 'paused') await reconnect();
+  while (busy) await new Promise(r => setTimeout(r, 50));
+  await sync();
+  if (handle) notice(link === 'ok' ? `Saved to ${handle.name}` : LINK[link]);
+}
 function unlink() {
   handle = null; link = '';
   kv('readwrite', s => s.delete('file')).catch(() => {});
@@ -308,16 +315,18 @@ function render(toEnd) {
   $('next').textContent = next ? `The next note expires in ${left(next)}.`
     : notes.length ? 'All your notes are pinned.'
     : 'Let\'s get started.\nWrite a note below. It stays for 30 days, then deletes itself.';
+  if (notes.length && notes.length < 4) $('next').textContent += '\nTap a note for options.';
   status(shown.length);
   log.scrollTop = toEnd && !settingsOpen ? log.scrollHeight : top;
 }
 function status(found) {
+  $('save').hidden = settingsOpen || searching;
+  $('save').classList.toggle('due', handle ? link !== 'ok' : unsaved() > 0 || (notes.length > 0 && !get(INFILE)));
   if (searching) { if (found != null) $('count').textContent = found === 1 ? '1 match' : `${found} matches`; return; }
   const n = unsaved();
   $('count').textContent = plural(notes.length, 'note') + (
     handle ? { ok: `, synced ${time(linkedAt)}`, '': '' }[link] ?? ', not syncing'
-    : n ? `, ${plural(n, 'change')} not in file`
-    : notes.length && notes.length < 4 ? '. Tap one for options' : '');
+    : n ? `, ${n} unsaved` : '');
 }
 
 /* ---------- the quiche: slices disappear as the next note gets closer to expiring ---------- */
@@ -409,6 +418,7 @@ function settings(on) {
   mode(); menu(); render(!on);
   if (on) log.scrollTop = 0;
 }
+$('save').onclick = save;
 $('gear').onclick = () => settings(!settingsOpen);
 
 /* ---------- commands ---------- */

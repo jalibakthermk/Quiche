@@ -1,6 +1,6 @@
 // Opens instantly and offline from the cache, then refreshes the cache for next time.
 // Other apps on the same github.io address share this storage, so only touch our own caches.
-const PREFIX = 'quicknotes-', CACHE = PREFIX + 'v4';
+const PREFIX = 'quicknotes-', CACHE = PREFIX + 'v5';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'fonts/jetbrains-mono-latin-400-normal.woff2', 'fonts/jetbrains-mono-latin-700-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png'];

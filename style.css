@@ -63,7 +63,10 @@ textarea::placeholder{color:var(--dim);opacity:1}
 #go{min-width:48px;height:46px;padding-left:12px;text-align:right;color:var(--prompt)}
 #go.send{color:var(--ok);font-weight:700}
 #status{display:flex;justify-content:space-between;align-items:center;gap:2ch;font-size:13px;color:var(--dim)}
-#gear{min-height:44px;padding-left:2ch;color:var(--prompt);font-size:15px;flex:none}
+#count{margin-right:auto}
+#gear,#save{min-height:44px;padding-left:2ch;color:var(--prompt);font-size:15px;flex:none}
+#save{color:var(--dim)}
+#save.due{color:var(--ok);font-weight:700}
 #settings h2{margin:0 0 4px;font-size:15px;font-weight:700}
 #settings .part{padding:18px 0;border-top:2px dotted var(--line)}
 #settings .part p{margin:0 0 6px;color:var(--dim)}

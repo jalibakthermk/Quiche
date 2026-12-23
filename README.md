@@ -12,6 +12,7 @@ A chat-style notes app with a terminal look. Write a note, send it, scroll up fo
 
 - Tap a note to pin, extend, copy, edit or delete it.
 - Tap `/` for search, export, import and settings.
+- Tap Save to update your sync file. It turns green when something isn't in the file yet.
 - Settings has the theme and the sync file.
 - On a computer, Enter sends and Shift+Enter adds a line.
 
@@ -20,7 +21,7 @@ A chat-style notes app with a terminal look. Write a note, send it, scroll up fo
 Your notes can live in one file, `quiche.json`, in iCloud Drive or any other synced folder.
 
 - **Chrome or Edge on a computer:** Settings, then "Create a sync file" or "Use an existing file". The app then reads and writes it by itself while it is open. Install the app so the browser remembers the permission.
-- **iPhone, Safari and Firefox:** these browsers don't let a web app keep a file open. Use "Load from file" before you write and "Save to file" when you're done.
+- **iPhone, Safari and Firefox:** these browsers don't let a web app keep a file open. Use "Load from file" in Settings before you write and tap Save when you're done.
 
 Files are merged, never swapped: for each note the latest change wins, and deleted notes stay deleted on every device.
 
