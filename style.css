@@ -73,6 +73,12 @@ textarea::placeholder{color:var(--dim);opacity:1}
 #settings .part p.state{color:var(--sand)}
 .do{display:grid;grid-template-columns:2ch 1fr;width:100%;min-height:44px;align-items:center;text-align:left;color:var(--prompt)}
 .do::before{content:">"}
+a.do{text-decoration:none}
+.token{display:flex;align-items:center;margin:8px 0 6px;border-block:2px dotted var(--line)}
+.token:focus-within{border-color:var(--prompt)}
+.token input{flex:1;height:46px;padding:0;border:0;outline:0;background:none;color:inherit;font:16px JBM,ui-monospace,Menlo,Consolas,monospace}
+.token input::placeholder{color:var(--dim);opacity:1}
+.token button{min-height:46px;padding-left:2ch;color:var(--ok);font-weight:700}
 
 @media(prefers-reduced-motion:no-preference){
   .note{transition:background-color .5s}

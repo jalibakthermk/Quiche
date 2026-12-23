@@ -16,6 +16,19 @@ A chat-style notes app with a terminal look. Write a note, send it, scroll up fo
 - Settings has the theme and the sync file.
 - On a computer, Enter sends and Shift+Enter adds a line.
 
+## GitHub sync
+
+Works in every browser, iPhone included. Notes save and load by themselves while the app is open.
+
+1. In the installed app, open Settings and tap "Make a token on GitHub". Leave only `gist` ticked, generate the token and copy it.
+2. Paste it into Settings and tap Connect. Do the same on your other devices; they find the same gist.
+
+Things to know:
+
+- The notes are plain text in a secret gist. Secret means unlisted: anyone who has the link can read it.
+- GitHub keeps old versions, so expired and deleted notes stay in the gist's history. To clear it, delete the gist on GitHub; the app starts a new one from the notes it has.
+- The token is stored in this browser on your device. Other pages on the same github.io address could read it, so give it the `gist` permission only.
+
 ## Sync file
 
 Your notes can live in one file, `quiche.json`, in iCloud Drive or any other synced folder.
@@ -27,7 +40,7 @@ Files are merged, never swapped: for each note the latest change wins, and delet
 
 ## Where notes live
 
-Notes stay in the browser on your device (localStorage), plus the sync file if you use one. The file is plain text, so anyone who can open it can read the notes. Without a sync file, clearing the browser's site data deletes your notes.
+Notes stay in the browser on your device (localStorage), plus the gist or sync file if you use one. The file is plain text, so anyone who can open it can read the notes. Without a sync file, clearing the browser's site data deletes your notes.
 
 ## Change it
 
