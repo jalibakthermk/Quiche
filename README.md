@@ -11,6 +11,7 @@ A chat-style notes app with a terminal look. Write a note, send it, scroll up fo
 ## Use
 
 - Tap a note to pin, extend, copy, edit or delete it.
+- Write a sum such as `1200*3+18%` and the answer appears beside it. End a line with `=` to get an answer after words, as in `Lunch 3*120=`.
 - Tap `/` for search, export, import and settings.
 - Tap Save to update your sync file. It turns green when something isn't in the file yet.
 - Settings has the theme and the sync file.

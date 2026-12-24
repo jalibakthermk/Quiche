@@ -309,6 +309,65 @@ function dayName(t) {
     ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }) });
 }
 
+/* ---------- sums: a line that is only arithmetic gets its answer ---------- */
+const SUM = /^[\d\s.,+\-*/()%]+$/;
+// Reads the sum itself, so nothing typed into a note is ever run as code. Returns null if it isn't a sum.
+function calculate(src) {
+  const t = src.match(/\d[\d,]*\.?\d*|\.\d+|[-+*/()%]|\S/g) || [];
+  let i = 0, ops = 0;
+  const bad = () => { throw fail('sum'); };
+  function atom() {
+    const v = t[i++];
+    if (v === '-') return -atom();
+    if (v === '+') return atom();
+    if (v === '(') { const n = sum(); if (t[i++] !== ')') bad(); return n; }
+    if (!v || !/\d/.test(v)) bad();
+    if (v.includes(',') && !/^\d{1,3}(,\d{2,3})*,\d{3}(\.\d*)?$/.test(v)) bad(); // 1,200 and 1,00,000 but not 3,5
+    return +v.replace(/,/g, '');
+  }
+  function part() { // a number, and whether it ends in %
+    let n = atom(), pct = false;
+    while (t[i] === '%') { n /= 100; pct = true; ops++; i++; }
+    return [n, pct];
+  }
+  function product() {
+    let [n, pct] = part();
+    while (t[i] === '*' || t[i] === '/') {
+      const op = t[i++], [m] = part();
+      n = op === '*' ? n * m : n / m; pct = false; ops++;
+    }
+    return [n, pct];
+  }
+  function sum() {
+    let [n] = product();
+    while (t[i] === '+' || t[i] === '-') {
+      const sign = t[i++] === '+' ? 1 : -1, [m, pct] = product();
+      n += sign * (pct ? n * m : m); ops++; // 1200 + 18% adds 18% of 1200
+    }
+    return n;
+  }
+  try { const n = sum(); return i === t.length && ops ? n : null; } catch { return null; }
+}
+// The answer for one line as text, or ''. Ending a line with = asks for it, even after words: "Lunch 3*120=".
+function answer(line) {
+  let s = line.trim().replace(/[×✕]/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-').replace(/(\d\s*|\)\s*)x(?=\s*[\d.(])/gi, '$1*');
+  const asked = s.endsWith('=');
+  if (s.length > 200) return '';
+  if (asked) s = s.slice(0, -1).trim();
+  if (asked && !SUM.test(s)) s = (s.match(/(?:^|[\s:])([\d.(+\-][\d\s.,+\-*/()%]*)$/) || [])[1] || '';
+  if (!SUM.test(s)) return '';
+  if (!asked && (/^\d{1,4}([/.-])\d{1,2}\1\d{1,4}$/.test(s) // dates
+    || /^\+?[\d\s-]*$/.test(s) && (/^\+/.test(s) || /^0\d/.test(s) || /\d-\d+-\d/.test(s)))) return ''; // phone numbers
+  const n = calculate(s);
+  if (n === null) return '';
+  if (!Number.isFinite(n)) return 'can\'t divide by 0';
+  const v = +n.toPrecision(12), size = Math.abs(v);
+  if (size >= 1e15 || (size && size < 1e-6)) return String(v);
+  return v.toLocaleString(/^en/.test(navigator.language) ? navigator.language : 'en-US', { maximumFractionDigits: 10 }).replace(/^-0$/, '0');
+}
+const joiner = line => line.trimEnd().endsWith('=') ? ' ' : ' = ';
+const withAnswers = text => text.split('\n').map(l => { const a = answer(l); return a ? l.trimEnd() + joiner(l) + a : l; }).join('\n');
+
 // Notes are always inserted as text, never as HTML.
 function fill(box, text, query) {
   const plain = (parent, s) => {
@@ -342,7 +401,12 @@ function noteView(n, query) {
   if (open) box.classList.add('open');
   if (addedId === n.id) box.classList.add('added');
   box.dataset.id = n.id;
-  fill(text, n.text, query);
+  n.text.split('\n').forEach((line, i) => {
+    const a = answer(line);
+    if (i) text.append('\n');
+    fill(text, a ? line.trimEnd() : line, query);
+    if (a) text.append(el('span', 'answer', joiner(line) + a));
+  });
   row.append(el('span', 'sign', addedId === n.id ? '+' : '>'), text);
   const meta = el('button', 'meta');
   meta.type = 'button';
@@ -366,7 +430,7 @@ function noteView(n, query) {
       edit(n.id, x => { x.expires = Date.now() + LIFE; }); close();
     }));
     acts.append(
-      btn('Copy', async () => { const ok = await copy(n.text); close(); notice(ok ? 'Copied' : 'Copying was blocked. Select the text instead.'); }),
+      btn('Copy', async () => { const ok = await copy(withAnswers(n.text)); close(); notice(ok ? 'Copied' : 'Copying was blocked. Select the text instead.'); }),
       btn('Edit', () => startEdit(n)),
       btn('Delete', () => remove(n)));
     box.append(acts);
@@ -623,12 +687,18 @@ function button() {
   go.classList.toggle('send', !empty && !slash);
   go.setAttribute('aria-label', editId ? 'Save note' : empty ? 'Show commands' : slash ? 'Close commands' : 'Send note');
 }
+function live() { // the answer for the line being typed
+  const lines = searching ? [] : input.value.slice(0, input.selectionEnd ?? undefined).split('\n');
+  const a = lines.length ? answer(lines[lines.length - 1]) : '';
+  $('calc').textContent = a && '= ' + a;
+  $('calc').hidden = !a;
+}
 function setInput(v) {
   input.value = v;
   input.style.height = 'auto';
   input.style.height = input.scrollHeight + 'px';
   if (!searching && !editId) put(DRAFT, v || null);
-  button(); menu();
+  button(); menu(); live();
 }
 function stopSearch() { searching = false; setInput(''); mode(); render(true); }
 function startEdit(n) {

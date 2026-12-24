@@ -47,6 +47,8 @@ mark{background:var(--hit);color:var(--hitink)}
 .gone button{min-height:44px;padding-left:2ch;font-weight:700}
 
 footer{padding:0 max(16px,env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.answer,#calc{color:var(--ok);font-weight:700}
+#calc{padding:8px 0 8px 18px;border-top:2px dotted var(--line);overflow-wrap:anywhere}
 #menu,#notice{border-top:2px dotted var(--line);padding:6px 0}
 #menu{max-height:50vh;overflow-y:auto}
 #menu button{display:grid;grid-template-columns:10ch 1fr;width:100%;min-height:42px;align-items:center;text-align:left}

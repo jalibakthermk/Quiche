@@ -1,7 +1,7 @@
 // Opens instantly and offline. Each version is saved as one complete set, so old and new files never mix.
 // Change VERSION with every release: that is what tells devices to update.
 // Other apps on the same github.io address share this storage, so only touch our own caches.
-const VERSION = 'v7', PREFIX = 'quicknotes-', CACHE = PREFIX + VERSION;
+const VERSION = 'v8', PREFIX = 'quicknotes-', CACHE = PREFIX + VERSION;
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'fonts/jetbrains-mono-latin-400-normal.woff2', 'fonts/jetbrains-mono-latin-700-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png'];
